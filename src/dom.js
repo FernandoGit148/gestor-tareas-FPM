@@ -1,3 +1,4 @@
+
 import { estado } from "./estado.js";
 import { contarPendientes, contarCompletadas } from "./tareas.js";
 
@@ -12,22 +13,39 @@ export function render() {
     lista.replaceChildren();
 
     // Recorremos todas las tareas del estado
-    estado.tareas.forEach((tarea) => {
+    for (const tarea of estado.tareas) {
 
         // Creamos un elemento li
         const li = document.createElement("li");
 
-        // Ponemos el texto de la tarea
-        li.textContent = tarea.texto;
+        // Guardamos el identificador de la tarea
+        li.dataset.id = String(tarea.id);
 
         // Si está completada, añadimos la clase CSS
-        if (tarea.completada === true) {
+        if (tarea.completada) {
             li.classList.add("completada");
         }
 
+        // Creamos un span para el texto
+        const span = document.createElement("span");
+        span.textContent = tarea.texto;
+
+        // Creamos el botón para completar
+        const btnToggle = document.createElement("button");
+        btnToggle.textContent = tarea.completada ? "Desmarcar" : "Completar";
+        btnToggle.dataset.accion = "toggle";
+
+        // Creamos el botón para borrar
+        const btnBorrar = document.createElement("button");
+        btnBorrar.textContent = "✕";
+        btnBorrar.dataset.accion = "borrar";
+
+        // Introducimos los elementos dentro del li
+        li.append(span, btnToggle, btnBorrar);
+
         // Añadimos el li a la lista
         lista.append(li);
-    });
+    }
 
     // Actualizamos el resumen
     const pendientes = contarPendientes(estado.tareas);
@@ -35,3 +53,4 @@ export function render() {
 
     resumen.textContent = `${completadas} completadas · ${pendientes} pendientes`;
 }
+
