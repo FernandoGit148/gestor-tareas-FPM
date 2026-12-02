@@ -5,7 +5,8 @@ import { estado } from "./estado.js";
 import {
   agregarTarea,
   toggleTarea,
-  borrarTarea
+  borrarTarea,
+  borrarCompletadas
 } from "./tareas.js";
 
 import { render } from "./dom.js";
@@ -27,15 +28,37 @@ render();
 // 2. BOTÓN DE MODO OSCURO
 // ==========================================
 
+
 const btnTema = document.querySelector("#btn-tema");
 
-btnTema.addEventListener("click", (e) => {
-  console.log("Tipo de evento:", e.type);
-  console.log("Elemento pulsado:", e.target);
+// Función para cambiar el tema
+function cambiarTema() {
 
   document.body.classList.toggle("oscuro");
-});
 
+  // Cambiamos el texto del botón según el tema
+  if (document.body.classList.contains("oscuro")) {
+    btnTema.textContent = "☀️ Modo claro";
+  } else {
+    btnTema.textContent = "🌙 Modo oscuro";
+  }
+}
+
+// Escuchamos el clic pasando la función SIN paréntesis
+btnTema.addEventListener("click", cambiarTema);
+
+
+// Pulsar Escape siempre vuelve al modo claro
+document.addEventListener("keydown", (e) => {
+
+  if (e.key === "Escape") {
+
+    document.body.classList.remove("oscuro");
+
+    btnTema.textContent = "🌙 Modo oscuro";
+  }
+
+});
 
 // ==========================================
 // 3. FORMULARIO PARA AÑADIR TAREAS
@@ -43,6 +66,7 @@ btnTema.addEventListener("click", (e) => {
 
 const form = document.querySelector("#form-tarea");
 const input = document.querySelector("#input-tarea");
+const errorForm = document.querySelector("#error-form");
 
 form.addEventListener("submit", (e) => {
 
@@ -54,8 +78,24 @@ form.addEventListener("submit", (e) => {
 
   // Comprobamos que no esté vacío
   if (!texto) {
+    errorForm.textContent = "Escribe una tarea antes de añadir.";
+    input.focus();
     return;
   }
+
+//Comprobamos si la tarea ya existe
+
+const existe = estado.tareas.some(tarea =>
+   tarea.texto.trim().toLowerCase() === texto.toLowerCase());
+
+if(existe) {
+  errorForm.textContent = "Esa tarea ya está en la lista.";
+  input.focus();
+  return;
+}
+
+//Si todo está correcto,borramos el mensaje de error
+errorForm.textContent = ""; 
 
   // Añadimos la tarea al estado
   estado.tareas = agregarTarea(estado.tareas, texto);
@@ -111,4 +151,19 @@ lista.addEventListener("click", (e) => {
     estado.tareas = borrarTarea(estado.tareas, id);
     render();
   }
+});
+// ==========================================
+// 5. BORRAR TAREAS COMPLETADAS
+// ==========================================
+
+const btnLimpiar = document.querySelector("#btn-limpiar");
+
+btnLimpiar.addEventListener("click", () => {
+
+  // Borramos todas las tareas completadas
+  estado.tareas = borrarCompletadas(estado.tareas);
+
+  // Actualizamos la pantalla
+  render();
+
 });

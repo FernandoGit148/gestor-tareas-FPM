@@ -31,3 +31,11 @@ export function toggleTarea(tareas, id) {
 export function borrarTarea(tareas, id) {
   return tareas.filter((tarea) => tarea.id !== id);
 }
+
+//Borrar todas las tareas completadas
+export function borrarCompletadas(tareas) {
+  return tareas.filter((tarea) => !tarea.completada);
+} 
+
+
+
